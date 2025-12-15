@@ -1,0 +1,4 @@
+FROM sjwayrhz/nginx:stable
+ADD content/* /data
+CMD ["nginx", "-g", "daemon off;"]
+

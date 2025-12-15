@@ -1,0 +1,34 @@
+pipeline {
+  agent any
+  stages {
+    stage('检出') {
+      steps {
+        checkout([
+          $class: 'GitSCM',
+          branches: [[name: GIT_BUILD_REF]],
+          userRemoteConfigs: [[
+            url: GIT_REPO_URL,
+            credentialsId: CREDENTIALS_ID
+          ]]])
+        }
+      }
+
+    stage('下载ffmpeg和yt-dlp') {
+        steps {
+          sh 'df -h'
+          sh 'apt-get update -y && apt-get install ffmpeg -y'
+          sh 'wget -P /usr/local/sbin https://github.com/yt-dlp/yt-dlp/releases/download/2023.07.06/yt-dlp_linux && chmod +x /usr/local/sbin/yt-dlp_linux'
+        }
+      }    
+
+    stage('执行python脚本') {
+        steps {
+          script{
+            def output = sh(script: 'python3 yt-dlp.py', returnStdout: true).trim()
+            print(output)
+          }
+        }
+      }    
+
+    }
+  }
